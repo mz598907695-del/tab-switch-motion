@@ -173,6 +173,10 @@
       transition-delay: 0s;
     }
 
+    .mode-tooltip:is([data-tooltip-mode="cloud"], [data-tooltip-mode="local"]) {
+      inline-size: 4em;
+    }
+
     /* Match the Web dropdown's optical radius adjustment for a squircle. */
     @supports (corner-shape: squircle) {
       .mode-tooltip {
@@ -222,7 +226,6 @@
 
     .mode-tooltip[data-material="ultra"] {
       --tooltip-fill: #100633;
-      inline-size: 4em;
       box-shadow:
         0 calc(7px * var(--toolbar-fit)) calc(24px * var(--toolbar-fit)) rgb(36 15 138 / 21%),
         0 calc(3px * var(--toolbar-fit)) calc(10px * var(--toolbar-fit)) rgb(0 0 0 / 16%);
@@ -287,27 +290,25 @@
 
     .mode-tooltip-label {
       grid-area: 1 / 1;
-      opacity: 1;
-      transform: none;
-      filter: none;
-      transition: opacity 235ms ease, transform 360ms var(--tooltip-ease), filter 235ms ease;
-    }
-
-    .mode-tooltip-label[data-label="local"],
-    .mode-tooltip[data-material="ultra"] .mode-tooltip-label[data-label="chat"] {
       opacity: 0;
       transform: translateY(-.28em) scale(.87);
       filter: blur(.09em);
+      transition: opacity 235ms ease, transform 360ms var(--tooltip-ease), filter 235ms ease;
     }
 
     .mode-tooltip-label[data-label="local"] {
       transform: translateY(.32em) scale(.84);
     }
 
-    .mode-tooltip[data-material="ultra"] .mode-tooltip-label[data-label="local"] {
+    .mode-tooltip[data-tooltip-mode="chat"] .mode-tooltip-label[data-label="chat"],
+    .mode-tooltip[data-tooltip-mode="cloud"] .mode-tooltip-label[data-label="cloud"],
+    .mode-tooltip[data-tooltip-mode="local"] .mode-tooltip-label[data-label="local"] {
       opacity: 1;
       transform: none;
       filter: none;
+    }
+
+    .mode-tooltip[data-tooltip-mode="local"] .mode-tooltip-label[data-label="local"] {
       transition-delay: 60ms;
     }
 
@@ -600,20 +601,21 @@
           <div class="pixel-sweep" aria-hidden="true" data-glass-skip hidden>
             <div class="pixel-sweep-window"><canvas></canvas></div>
           </div>
-          <span class="mode-tooltip" aria-hidden="true" data-glass-skip>
+          <span class="mode-tooltip" aria-hidden="true" data-glass-skip data-tooltip-mode="cloud">
             <span class="ultra-decoration"><canvas class="ultra-starfield"></canvas></span>
             <span class="mode-tooltip-labels">
               <span class="mode-tooltip-label" data-label="chat">对话</span>
+              <span class="mode-tooltip-label" data-label="cloud">云端任务</span>
               <span class="mode-tooltip-label" data-label="local">本地任务</span>
             </span>
           </span>
-          <button type="button" class="mode" role="radio" data-mode="chat" data-tooltip="对话" aria-label="对话" aria-checked="true">
-            <span data-glass-highlight aria-hidden="true"></span>
+          <button type="button" class="mode" role="radio" data-mode="chat" data-tooltip="对话" aria-label="对话" aria-checked="false" tabindex="-1">
             <svg viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true" focusable="false">
               <path d="M239 130Q315 76 404.5 55.0Q494 34 585.0 48.0Q676 62 756.0 110.5Q836 159 890.5 233.5Q945 308 967.5 397.0Q990 486 977.0 578.0Q964 670 917.0 749.5Q870 829 797.0 885.0Q724 941 634 965Q555 987 473.0 980.0Q391 973 316 938Q305 934 294 936L150 979Q129 984 107.5 978.5Q86 973 69.5 958.0Q53 943 46.5 922.0Q40 901 44 879L90 737Q93 725 88 713Q40 612 43 500Q46 391 96 294Q148 195 239 130ZM543 129Q442 121 350.5 163.5Q259 206 200.0 288.0Q141 370 130.0 470.5Q119 571 159 663L167 682Q182 718 173 756L128 896L273 854Q306 846 338 856L350 860Q419 892 494.0 895.5Q569 899 640.0 874.0Q711 849 768.0 798.5Q825 748 857.5 680.0Q890 612 895.0 537.0Q900 462 876.0 389.5Q852 317 802.5 260.5Q753 204 685.5 169.5Q618 135 543 129Z" />
             </svg>
           </button>
-          <button type="button" class="mode" role="radio" data-mode="cloud" aria-label="云端" aria-checked="false" tabindex="-1">
+          <button type="button" class="mode" role="radio" data-mode="cloud" data-tooltip="云端任务" aria-label="云端任务" aria-checked="true">
+            <span data-glass-highlight aria-hidden="true"></span>
             <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" focusable="false">
               <path fill-rule="evenodd" d="M6.0013318,18.024544Q0,21.657825,0,29Q-2.3841858e-7,34.12079,3.4923477,37.865921Q6.8655443,41.483273,11.746323,41.939999C11.905325,41.979847,12.068624,42,12.232544,42L37.813942,42C38.125675,42,38.433094,41.927128,38.711658,41.787205Q42.56015,41.054855,45.175873,38.048462Q48,34.802532,48,30.5Q48,26.504322,45.522499,23.369463Q43.646721,20.99598,40.962662,19.890228999999998Q41,19.447906,41,19Q41,14.8953962,38.262375,11.9752626Q35.473064,9,31.5,9Q29.923271,9,28.476608,9.5142117Q24.843122,5,18.744186,5Q13.460235,5,9.7265053,8.7665772Q6,12.5258665,6,17.838709Q6,17.931662,6.0013318,18.024544ZM37.216545,38C37.321312,37.967209,37.4286,37.9431,37.537323,37.927917Q40.316353,37.539822,42.15818,35.422906999999995Q44,33.306,44,30.5Q44,24.572701,38.233131,23.202999C38.209888,23.197479,38.186749,23.191542,38.163715,23.185192C37.652363,23.044209,37.217957,22.705864,36.956066,22.244591C36.694176,21.783318,36.626251,21.236902,36.767235,20.725549Q37,19.881304,37,19Q37,16.477189,35.344223,14.7110271Q33.740135,13,31.5,13Q30.086269,13,28.846992,13.7454109C27.913788,14.3067226,26.703012,14.0182381,26.123184,13.0964231Q23.546505,9,18.744186,9Q15.12736,9,12.567293,11.5825901Q10,14.1724691,10,17.838709Q10,18.381135999999998,10.065619,18.91949C10.167941,19.758968,9.7311954,20.572069,8.9747992,20.950298Q4,23.437908,4,29Q4,32.545162000000005,6.417779,35.137943Q8.8355579,37.730728,12.372082,37.978065C12.434663,37.982445,12.497004,37.989761,12.558897,38L37.216545,38Z" />
             </svg>
@@ -1996,6 +1998,7 @@ react/cjs/react-jsx-runtime.production.js:
     const curveInput = document.querySelector("#lens-curve");
     const curvePreview = document.querySelector(".curve-preview");
     let selectedMode = modeGroup.querySelector('[aria-checked="true"]');
+    const defaultMode = selectedMode;
     const renderLens = window.mountComposerGlassLens?.(modeGroup, selectedMode.dataset.mode);
 
     function applySpeed() {
@@ -2018,7 +2021,6 @@ react/cjs/react-jsx-runtime.production.js:
     showDelay();
     applyCurve();
 
-    const firstMode = modeButtons[0];
     const localMode = modeButtons[modeButtons.length - 1];
     let playbackTimer = 0;
 
@@ -2050,7 +2052,7 @@ react/cjs/react-jsx-runtime.production.js:
       tooltipMotion.reset();
       modeGroup.dispatchEvent(new CustomEvent("composer-playback-change", { detail: "reset" }));
       tooltip.setAttribute("data-instant", "");
-      selectMode(firstMode, false);
+      selectMode(defaultMode, false);
       tooltip.removeAttribute("data-visible");
       // Commit the initial appearance before restoring transitions.
       tooltip.getBoundingClientRect();
@@ -2081,6 +2083,7 @@ react/cjs/react-jsx-runtime.production.js:
       selectedMode.tabIndex = 0;
       selectedMode.prepend(highlight);
       tooltip.toggleAttribute("data-visible", Boolean(selectedMode.dataset.tooltip));
+      tooltip.dataset.tooltipMode = selectedMode.dataset.mode;
       if (selectedMode.dataset.mode === "local") {
         tooltip.dataset.material = "ultra";
       } else {
